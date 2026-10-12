@@ -40,6 +40,7 @@ The kernel is `crates/galexy-os`. The shared ABI is `crates/galexy-abi`. The she
 | Change files on disk | [[galfs]] · [[Sealed disk]] |
 | Build a program, or run `rustc` | [[Runtime]] · [[gxld]] · [[rustc]] |
 | Reach another machine | [[Network]] |
+| See a plugged-in device | [[USB]] |
 | Review a change | [[Threats]] · [[Tests]] · [[Conventions]] |
 
 ## Adding a page
@@ -58,4 +59,4 @@ Put the page under the group it belongs to ([[Kernel]], [[Drivers]], [[Session]]
 
 The repo files (`docs/DESIGN.md`, `docs/ABI.md`, `TODO.md`, and the rest) stay next to the code, so a contract change still lands in the same pull request. This wiki is the reading copy.
 
-Status, October 2026: milestones 1–61 and 63–77 are in the tree. The open gates are the owner's `review-rc1` and `v1.0` tags. There is no network yet. Phase 10 (Milestones 78–84) is a lane, and it comes before `v1.0`. See [[Network]] and [[Roadmap]].
+Status, October 2026: milestones 1–61 and 63–77 are in the tree. The open gates are the owner's `review-rc1` and `v1.0` tags. There is no network yet, and nothing on the USB bus is visible. Phase 10 (Milestones 78–85) gets an address and a lane. Phase 13 (Milestones 86–88) lists USB devices. Both come before `v1.0`. See [[Network]], [[USB]], and [[Roadmap]].
