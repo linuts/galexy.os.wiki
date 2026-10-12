@@ -34,7 +34,7 @@ Ctrl-D does nothing. It is not end-of-file here.
 | `stats` / `tasks` / `threads` / `dmesg` / `sync` | Queries and the kernel log. These need a login. |
 | `echo $?` | Exit status of the last program the shell waited for. |
 | `hello` / `linger` / `nap` | Sample programs from the ramdisk. |
-| `svc status` | The service table, through init. |
+| `svc status shell` | Whether that one service is running. Any login. `start`, `stop`, and `restart` are admin. The names are on [[Services]]. |
 | `shutdown` / `reboot` | Ask init to power off or reset. Admin only. |
 | `logout` | Back to the login screen. |
 
@@ -48,4 +48,4 @@ The line editor and builtins are `crates/userspace/shell`. The kernel still owns
 
 ## Related
 
-[[Demo]] · [[Login]] · [[Shell]] · [[Jobs]]
+[[Demo]] · [[Login]] · [[Shell]] · [[Jobs]] · [[Services]]

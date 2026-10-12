@@ -26,6 +26,8 @@ A pipeline (`echo hi | cat`) is a different path. Stages get the query grant and
 
 A trailing `&` (`cmd &`) sets `SPAWN_NO_FG` and does not wait, so idle logout still applies at the prompt. `jobs` lists those Caps and `fg` waits on one. See [[Jobs]].
 
+`svc`, `shutdown`, and `reboot` `send` on the init Cap and print the reply. `svc status shell` is the status of one named row. The table is on [[Services]].
+
 ## Contract
 
 * Pre-login, the kernel refuses the spawn even if a grant bit is set. No `fs_root` means `AccessDenied`.
@@ -45,6 +47,6 @@ Do not raise `LINE_MAX` to fit a longer rustc command. The gate command already 
 
 ## Related
 
-[[Session]] · [[First session]] · [[Loader]] · [[Jobs]] · [[rustc]]
+[[Session]] · [[First session]] · [[Loader]] · [[Jobs]] · [[Services]] · [[rustc]]
 
 Written from `crates/userspace/shell/src/builtins.rs` and [`docs/AUTH.md`](https://github.com/linuts/galexy.os/blob/master/docs/AUTH.md) → Spawn policy.

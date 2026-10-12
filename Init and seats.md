@@ -18,6 +18,8 @@ Boot starts init, then init starts the seats, pinned to the BSP, logged out, wit
 
 If a seat exits, init respawns it logged out. Orphaned children are reparented to init, and their process Caps move with them, so someone can still wait and reap.
 
+The same table holds three programs that are not seats. `stamp` runs once at boot and exits. `probe` and `spare` stay down until `svc start`. The policies, the replies, and the 16-Cap ceiling are on [[Services]].
+
 Typing `shell` at the prompt is refused. Those names are reserved so a user cannot start a second keyboard-less shell that spins.
 
 ## Contract

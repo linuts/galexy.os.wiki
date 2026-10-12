@@ -1,43 +1,81 @@
 # Services
 
-`shutdown` does not talk to the firmware. It asks init. So does `svc`.
+`svc` is how a logged-in seat talks to init. The reply is a line of text. The process Cap for that service stays inside init.
+
+```text
+svc status shell
+shell running
+```
 
 ## Role
 
-Give the operator a small service table and a single place that powers the machine off, with the disk sealed first.
+Supervise a fixed list of programs: the twelve login seats, and three small ramdisk programs that show the three policies. Power-off uses the same channel.
 
 ## Code
 
-The table and the restart policy live in `crates/userspace/init`. The shell command is a `send` on the init Cap (`0x8008`) and a park until the reply. The kernel stamps a header: whether this seat is admin, which tty, the debug id, the session generation.
+The table is `SERVICES` in `crates/userspace/init/src/main.rs`. Fifteen rows. The shell builtin is `svc_cmd` in `crates/userspace/shell/src/builtins.rs`. It `send`s on the init Cap (`0x8008`) and parks until the reply.
 
-Ops in that payload: status 1, start 2, stop 3, restart 4, shutdown 5, reboot 6.
+The payload after the kernel header is one byte of opcode, one byte of name length, then the name. Opcodes: status 1, start 2, stop 3, restart 4, shutdown 5, reboot 6. The kernel stamps the 20 bytes in front: admin, tty, debug id, session generation. The shell cannot set the admin byte.
+
+| Name | Policy | Started at boot | What it is |
+| --- | --- | --- | --- |
+| `shell` … `shell12` | restart | yes | F1–F12. All twelve share the `shell` ELF. The argument is the console number. |
+| `stamp` | once | yes | Exits 0. Init reaps it and leaves it down. |
+| `probe` | restart | no | Exits 0 immediately. `svc start probe` is the backoff fixture. |
+| `spare` | ignore | no | Exits 0. A start runs it one time. An exit does not bring it back. |
+
+`stamp`, `probe`, and `spare` live in `crates/userspace/util`. Each body is `return 0`. They exist so the table has a once-service, a crash loop, and an ignore row.
 
 ## How it is reached
 
-`svc status` is open to any logged-in seat. `svc start`, `stop`, and `restart` require the admin bit in that header. The kernel sets the bit. The shell cannot set it for itself.
+Any logged-in seat may ask:
 
-`shutdown` and `reboot` are admin-only as well. Init asks the kernel `power` syscall. The kernel syncs galfs, wipes the volume key, then tries ACPI S5 or the reset register. If the firmware ignores the request, the call returns `Unsupported` and the machine is still up.
+```text
+svc status shell
+svc status stamp
+svc status probe
+```
 
-A service is `restart`, `once`, or `ignore`. A seat that crashes is restarted with backoff so a panic loop does not spin. `bin/test-init` checks the delay.
+The answer is `<name> running` or `<name> stopped`. An unknown name is `unknown`. `svc` with no name, or a name with a space, prints the usage line and does not call init.
 
-There is no `/etc/init`. The table is fixed in the init binary. That is the v1 choice.
+`svc start`, `svc stop`, and `svc restart` require the admin bit. A non-admin seat gets `access denied`, and the service is left as it was. A logged-out task cannot send at all: the kernel returns `AccessDenied` before init reads the message.
+
+```text
+svc start probe
+svc stop shell2
+svc restart shell
+```
+
+`start` clears a previous stop and runs the program if it is down. If it is already up, the reply is still `<name> running`. One live task per name. `stop` Cap-kills it, reaps the Cap, and sets a hold so a restart policy does not bring it straight back. The reply is `<name> stopped`. `restart` clears the hold and the backoff count, Cap-kills a live copy, and starts it now. A failed spawn is `no resource`.
+
+A restart-policy child that exits on its own is started again. If it lived under two seconds, init waits before the next spawn: 0 ms the first time, then 250, 500, 1000, and 2000 ms. A life of two seconds or more clears that count. The serial line is `[init] backoff name=probe ms=250`. `svc restart` does not take that delay. Init writes those lines to the serial log only. It shares tty 0 with F1, so it stays off the glass.
+
+Init is created with the admin credential, which is what lets it spawn a program that is not a seat. `stamp`, `probe`, and `spare` are started with an empty token list and the console grant only. They can print. They hold no cards, no keyboard, and no loader. Seats are the exception: the kernel gives them the pre-login grants and no tokens, and only init may spawn the names `shell` through `shell12`.
+
+The kernel has one pending spawn. Init starts the autostart rows, then logs `[init] ready`. A spawn that arrives while that slot is busy is `NoResource`.
+
+`shutdown` and `reboot` are the same RPC, admin only. Init Cap-kills every running service except the sender's own seat, syncs galfs, wipes the volume key, then calls `power`. The sender stays parked until the machine is off. If the firmware returns, the reply is `the machine stayed up`, and init brings the autostart restart rows back.
 
 ## Contract
 
-* Operators never hold a raw service Cap. They hold a reply from init.
-* Power stays on init while init is alive. An admin shell receives Power only when init is not running.
-* The last logout and a power-off both drop the volume key from RAM.
+* The operator's handle is the reply text. Init keeps every service Cap.
+* Init may hold 16 process Caps. The boot set is the twelve seats. `stamp` exits and frees its Cap. `probe` and `spare` are the room left in that ceiling.
+* v1 keeps the table in the init binary. `/etc/init` is not consulted.
+* Power stays on init while init is alive. An admin shell receives Power only when init is not running. With no init, `svc` prints `no init`.
+* Killing init from a user program is `AccessDenied`.
 
 ## What to change
 
-A new service is a row in init's table and a name `svc` already forwards. A new opcode appends to the header's op list and stays stable once it ships. Do not add a second shutdown path from the shell straight to `power`.
+A new service is a row in `SERVICES`, a ramdisk ELF with that name, and a policy of restart, once, or ignore. `svc` already forwards whatever name you type. Stay inside the 16-Cap ceiling: twelve of those slots are the seats.
+
+A new opcode appends after reboot and stays stable once it ships. A second shutdown path from the shell straight to `power` would skip the Cap-kill and the sync.
 
 ## Tests
 
-`shell_shutdown_reaches_init`, `test-init`, `shutdown_test_powers_off`, `test-reboot`.
+`shell_svc_status_typing_e2e` types `svc status shell` and expects `shell running`. `init_test_passes` (`bin/test-init`) checks four things: a logged-out send is `AccessDenied`, a non-admin `status shell2` is answered, a non-admin `stop shell2` is `access denied` and the seat stays live, and `start probe` produces `[init] backoff name=probe ms=250`. Shutdown is `shell_shutdown_reaches_init`, `shutdown_test_powers_off`, and `test-reboot`.
 
 ## Related
 
-[[Session]] · [[Init and seats]] · [[Login]] · [[Sealed disk]]
+[[Session]] · [[Init and seats]] · [[Shell]] · [[First session]] · [[Sealed disk]]
 
-Written from [`docs/PROCESS.md`](https://github.com/linuts/galexy.os/blob/master/docs/PROCESS.md) → Init.
+Written from [`docs/PROCESS.md`](https://github.com/linuts/galexy.os/blob/master/docs/PROCESS.md) → Init, and `crates/userspace/init/src/main.rs`.
