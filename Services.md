@@ -9,13 +9,13 @@ shell running
 
 ## Role
 
-Supervise a fixed list of programs: the twelve login seats, and five small ramdisk programs. Three of them show the policies. `bell` shows a notice. `chime` shows a beat. Power-off uses the same channel. There is no event bus and no calendar.
+Supervise a fixed list of programs: the twelve login seats, and five small ramdisk programs. Three of them show the policies. `bell` shows a notice. `chime` shows a beat, monotonic or civil. Power-off uses the same channel. There is no event bus. Civil time is UTC, not a cron string.
 
 ## Code
 
 The table is `SERVICES` in `crates/userspace/init/src/main.rs`. Seventeen rows. The shell builtin is `svc_cmd` in `crates/userspace/shell/src/builtins.rs`. It `send`s on the init Cap (`0x8008`) and parks until the reply.
 
-The payload after the kernel header is one byte of opcode, one byte of name length, then the name. Opcodes: status 1, start 2, stop 3, restart 4, shutdown 5, reboot 6, raise 7, drop 8, every 9. `every` adds a little-endian `u64` millisecond count after the name. `0` means the row's compiled interval. The kernel stamps the 20 bytes in front: admin, tty, debug id, session generation. The shell cannot set the admin byte.
+The payload after the kernel header is one byte of opcode, one byte of name length, then the name. Opcodes: status 1, start 2, stop 3, restart 4, shutdown 5, reboot 6, raise 7, drop 8, every 9, date 10, date set 11, at 12. `every` adds a little-endian `u64` millisecond count after the name. `0` means the row's compiled interval. `at` adds two bytes after the name: hour, then minute, both UTC. Date set sends the 19-byte text `YYYY-MM-DD HH:MM:SS` as the name. The kernel stamps the 20 bytes in front: admin, tty, debug id, session generation. The shell cannot set the admin byte.
 
 | Name | Policy | Started at boot | What it is |
 | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ The payload after the kernel header is one byte of opcode, one byte of name leng
 | `probe` | restart | no | Exits 0 immediately. `svc start probe` is the backoff fixture. |
 | `spare` | ignore | no | Exits 0. A start runs it one time. An exit does not bring it back. |
 | `bell` | once | no | Bound to the notice `ring`. A rising edge starts it. It exits 0. |
-| `chime` | once | no | A beat. Compiled interval 1000 ms. It sleeps one second, so a short interval overlaps and is skipped. |
+| `chime` | once | no | A beat. Compiled interval 1000 ms. It sleeps one second, so a short interval overlaps and is skipped. `svc at` may also arm it. |
 
 `stamp`, `probe`, `spare`, and `bell` live in `crates/userspace/util`. Each body is `return 0`. `chime` sleeps one second. They exist so the table has a once-service, a crash loop, an ignore row, a notice, and a beat.
 
@@ -52,15 +52,22 @@ svc restart shell
 
 A notice is a named bit. `ring` is the one shipped name. `svc raise ring` is the rising edge: `bell` starts if it is stopped, and the reply is `ring up`. Raising it again, while it is still up, replies `ring up` and does not start `bell` a second time. `svc drop ring` is the falling edge: `bell` is stopped and held, and the reply is `ring down`. The next raise is a new edge. An unknown notice is `unknown`. The notice carries no payload. Nothing outside the table is listening. A service cannot raise one. Serial lines are `[init] notice name=ring up` and `[init] start name=bell`.
 
-A beat is a monotonic interval. There is no wall clock, so there is no calendar and no time of day. `svc every 250 chime` arms `chime`. The reply is `chime armed`. The first run is 250 ms later, not now. If `chime` is still in its one-second sleep, init logs `[init] beat skip name=chime` and waits another interval. It does not start a second copy. `svc stop chime` disarms it. The armed interval is forgotten on reboot. The compiled 1000 ms is the number that remains, and it stays disarmed until the next `svc every` or `svc start`. A row with no interval, including every seat, answers `bad value`. The bounds are 250 ms through one day.
+A beat is a monotonic interval. `svc every 250 chime` arms `chime`. The reply is `chime armed`. The first run is 250 ms later, not now. If `chime` is still in its one-second sleep, init logs `[init] beat skip name=chime` and waits another interval. It does not start a second copy. `svc stop chime` disarms it. The armed interval is forgotten on reboot. The compiled 1000 ms is the number that remains, and it stays disarmed until the next `svc every` or `svc start`. A row with no interval, including every seat, answers `bad value`. The bounds are 250 ms through one day.
+
+Civil time is a second clock. `Clock` stays milliseconds since boot. `svc date` prints `YYYY-MM-DD HH:MM:SS utc`, or `unset` when nothing has anchored the date. Any logged-in seat may read it. `svc date 2026-10-12 15:04:00` sets it, and only an admin may do that. There is no timezone and no leap second. Setting the date does not move `svc every`, sleep, or the login cool-down. The CMOS clock keeps the date across reboot. A zeroed chip boots as `unset`.
+
+`svc at 15:04 chime` arms one fire per UTC day, on a row that can be a beat. The reply is `chime at`. The current minute may fire. If `chime` is already running, init logs `[init] at skip name=chime` and does not start a second copy. The fire line is `[init] at name=chime`. `svc stop chime` disarms this too. The armed minute is forgotten on reboot. If the date is unset, init logs `[init] date unset` once and does not fire.
 
 ```text
 svc raise ring
 svc drop ring
 svc every 250 chime
+svc date
+svc date 2026-10-12 15:04:00
+svc at 15:04 chime
 ```
 
-`raise`, `drop`, and `every` are admin-only, same as `start`.
+`raise`, `drop`, `every`, date set, and `at` are admin-only, same as `start`. Reading the date is not.
 
 A restart-policy child that exits on its own is started again. If it lived under two seconds, init waits before the next spawn: 0 ms the first time, then 250, 500, 1000, and 2000 ms. A life of two seconds or more clears that count. The serial line is `[init] backoff name=probe ms=250`. `svc restart` does not take that delay. Init writes those lines to the serial log only. It shares tty 0 with F1, so it stays off the glass.
 
@@ -82,11 +89,11 @@ The kernel has one pending spawn. Init starts the autostart rows, then logs `[in
 
 A new service is a ramdisk ELF plus a row in this table. The steps, the grant the child actually receives, and the rebuild are on [[Adding a service]]. `svc` already forwards whatever name you type.
 
-A new opcode appends after `every` (9) and stays stable once it ships. A new notice is a name in `NOTICE_NAMES` plus a row whose `notice` field matches it, in the same change as this page. A beat is a row with a non-zero `every_ms` and policy `once`. A second shutdown path from the shell straight to `power` would skip the Cap-kill and the sync.
+A new opcode appends after `at` (12) and stays stable once it ships. A new notice is a name in `NOTICE_NAMES` plus a row whose `notice` field matches it, in the same change as this page. A beat is a row with a non-zero `every_ms` and policy `once`. That same row is what `svc at` will arm. A second shutdown path from the shell straight to `power` would skip the Cap-kill and the sync.
 
 ## Tests
 
-`shell_svc_status_typing_e2e` types `svc status shell` and expects `shell running`. `init_test_passes` (`bin/test-init`) checks a logged-out send (`AccessDenied`), a non-admin `status shell2`, a non-admin `stop shell2` (`access denied`, seat stays live), `start probe` producing `[init] backoff name=probe ms=250`, a non-admin `raise ring`, one start of `bell` per rising edge, and a 250 ms `chime` that logs a beat and then a skip. Shutdown is `shell_shutdown_reaches_init`, `shutdown_test_powers_off`, and `test-reboot`.
+`shell_svc_status_typing_e2e` types `svc status shell` and expects `shell running`. `init_test_passes` (`bin/test-init`) checks a logged-out send (`AccessDenied`), a non-admin `status shell2`, a non-admin `stop shell2` (`access denied`, seat stays live), `start probe` producing `[init] backoff name=probe ms=250`, a non-admin `raise ring`, one start of `bell` per rising edge, and a 250 ms `chime` that logs a beat and then a skip. It then sets the date to 2026-10-12 15:04:00, refuses that set from a non-admin seat and from a logged-out task, and arms `svc at 15:04 chime`, which logs `[init] at name=chime`. Shutdown is `shell_shutdown_reaches_init`, `shutdown_test_powers_off`, and `test-reboot`.
 
 ## Related
 
