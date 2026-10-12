@@ -39,3 +39,9 @@
 * [[Shell]]
 * [[Jobs]]
 * [[Services]]
+
+**Storage**
+
+* [[galfs]]
+* [[Sealed disk]]
+* [[Quotas and shares]]
