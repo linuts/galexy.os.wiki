@@ -39,6 +39,7 @@
 * [[Shell]]
 * [[Jobs]]
 * [[Services]]
+* [[Adding a service]]
 
 **Storage**
 

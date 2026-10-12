@@ -11,6 +11,7 @@ Everything you meet after the kernel has drawn the login screen. Init owns the s
 | [[Shell]] | The line you typed, and what program it became |
 | [[Jobs]] | Foreground, Ctrl-C, background |
 | [[Services]] | `svc`, the service table, shutdown |
+| [[Adding a service]] | A ramdisk program init will supervise |
 
 The user's view of the same seat is [[First session]]. The tour is [[Demo]].
 

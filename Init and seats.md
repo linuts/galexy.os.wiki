@@ -31,7 +31,7 @@ Typing `shell` at the prompt is refused. Those names are reserved so a user cann
 
 ## What to change
 
-A new supervised child belongs in init's table, with a restart policy, not as a kernel thread. The kernel's job is the Cap transfer and the control channel. The policy lives in the init program, where a bug is a ring-3 bug.
+A new supervised child belongs in init's table, with a restart policy. The program, the row, and the rebuild are on [[Adding a service]]. The kernel's job is the Cap transfer and the control channel. The policy lives in the init program, where a bug is a ring-3 bug.
 
 ## Tests
 

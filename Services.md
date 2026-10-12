@@ -66,7 +66,7 @@ The kernel has one pending spawn. Init starts the autostart rows, then logs `[in
 
 ## What to change
 
-A new service is a row in `SERVICES`, a ramdisk ELF with that name, and a policy of restart, once, or ignore. `svc` already forwards whatever name you type. Stay inside the 16-Cap ceiling: twelve of those slots are the seats.
+A new service is a ramdisk ELF plus a row in this table. The steps, the grant the child actually receives, and the rebuild are on [[Adding a service]]. `svc` already forwards whatever name you type.
 
 A new opcode appends after reboot and stays stable once it ships. A second shutdown path from the shell straight to `power` would skip the Cap-kill and the sync.
 
@@ -76,6 +76,6 @@ A new opcode appends after reboot and stays stable once it ships. A second shutd
 
 ## Related
 
-[[Session]] · [[Init and seats]] · [[Shell]] · [[First session]] · [[Sealed disk]]
+[[Session]] · [[Adding a service]] · [[Init and seats]] · [[Shell]] · [[First session]] · [[Sealed disk]]
 
 Written from [`docs/PROCESS.md`](https://github.com/linuts/galexy.os/blob/master/docs/PROCESS.md) → Init, and `crates/userspace/init/src/main.rs`.
