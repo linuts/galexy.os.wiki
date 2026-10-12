@@ -26,7 +26,7 @@ The shell does not rewrite the program's own arguments. `-o hello` is the bare n
 
 A pipeline (`echo hi | cat`) is a different path. Stages get the query grant and the pipe caps. They do not get the loader. `rustc` has to be the command itself.
 
-A trailing `&` (`cmd &`) sets `SPAWN_NO_FG` and does not wait, so idle logout still applies at the prompt. `jobs` lists those Caps and `fg` waits on one. See [[Jobs]].
+A trailing `&` (`cmd &`) sets `SPAWN_NO_FG` and does not wait, so idle lock still applies at the prompt. `jobs` lists those Caps and `fg` waits on one. See [[Jobs]].
 
 `svc`, `shutdown`, and `reboot` `send` on the init Cap and print the reply. `svc status shell` is the status of one named row. The table is on [[Services]].
 

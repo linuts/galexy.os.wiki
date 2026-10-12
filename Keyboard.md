@@ -16,7 +16,7 @@ F1–F12 are PS/2 keys. They select the visible console. They do not arrive over
 
 The shell reads the keyboard Cap one character at a time and edits the line locally. `nano` is the program that receives the keyboard grant so it can read keys while the shell Cap-waits. Other programs do not get that grant. See [[Shell]].
 
-Every key delivered to a TTY stamps `last_input_tick` on the user threads of that TTY. Idle logout measures from there. See [[Login]].
+Every key delivered to a TTY stamps `last_input_tick` on the user threads of that TTY. The idle lock measures from there. See [[Login]].
 
 ## Contract
 

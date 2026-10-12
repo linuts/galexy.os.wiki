@@ -28,7 +28,7 @@ Ctrl-D does nothing. It is not end-of-file here.
 | `cp` / `mv` / `rm` / `stat` / `truncate` | Copy, rename, remove, look, resize. |
 | `echo hi \| cat` | One pipeline. |
 | `echo *` | One `*` in a word, expanded in the current directory. |
-| `whoami` / `users` / `useradd` / `passwd` | Accounts. |
+| `whoami` / `users` / `useradd` / `passwd` / `volpass` | Accounts, and the volume passphrase. `volpass` is admin, after `passwd`. |
 | `quota` / `tokens` | Your limits, and the cards you hold. |
 | `grant` / `revoke` / `share` / `unshare` / `su` | Cards. Walk them on [[Demo]]. |
 | `stats` / `tasks` / `threads` / `dmesg` / `sync` | Queries and the kernel log. These need a login. |

@@ -14,9 +14,9 @@ This is the developer manual. It walks the kernel, the login session, the disk, 
 cargo run --release -- --display
 ```
 
-A fresh `galfs.img` formats itself. Once a sealed volume exists, the unlock passphrase is `galfs`. The first account is `admin` / `admin`, and the shell asks for `passwd` before it will do anything else.
+A fresh `galfs.img` has no volume passphrase. tty1 asks you to choose one and confirm it, then to log in as `admin` / `admin` and run `passwd`. There is no passphrase to type until you choose it. Test kernels still unlock with `galfs` on their own.
 
-Then: add `eve` on tty1, switch to F2, and hand her seat a card for `/Desktop`. The steps, including the exact `grant` line, are on [[Demo]].
+Then: leave a file on Desktop, add `eve`, switch to F2, and hand her seat list and read on `/Desktop`. The steps, including the exact `grant` line, are on [[Demo]].
 
 Headless `cargo run --release` types in this terminal. F1–F12 need the window.
 

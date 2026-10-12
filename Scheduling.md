@@ -12,7 +12,7 @@ Decide which slot runs on which CPU, and how a thread waits for a child, a key, 
 | --- | --- |
 | Thread table, states | `sched/thread.rs` |
 | Park, wake, the timer scan | `sched/iowait.rs` |
-| Spawn and the idle logout scan | `sched/spawn.rs` |
+| Spawn and the idle lock scan | `sched/spawn.rs` |
 | LAPIC quantum | `arch/apic.rs` |
 
 Slots are indexes into `THREADS`. A finished slot becomes a tombstone and is reused. The table is not compacted. The cap is 64 live slots.
@@ -37,7 +37,7 @@ Park covers sleep, keyboard read, pipe read and write, virtio-blk completion, fu
 | Sleep | `Syscall::Sleep`, stable |
 | Priorities | None |
 
-Idle logout is a scan over logged-in shells, not a separate timer. Sixty seconds without a key at the prompt exits the shell. Init respawns a logged-out seat. A shell that is Cap-waiting on a foreground child pauses that clock until the child exits, or until 15 minutes pass with no keys. Keys during `nano` move the window. The shell is what logs out. A child that already inherited cards keeps them until that child exits. See [[Login]].
+Idle lock is a scan over logged-in shells, not a separate timer. Five minutes without a key at the prompt freezes the seat (`[auth] idle lock`). The actor and the tokens stay. The password opens the same shell. Init does not respawn it. A shell that is Cap-waiting on a foreground child pauses that clock until the child exits, or until 15 minutes pass with no keys. Keys during `nano` move the window. A child that already inherited cards keeps them until that child exits. See [[Login]].
 
 `Interrupted` is the error when a kill cancels a sleep, a keyboard read, or a pipe wait. The killed task's waiters see exit status 137.
 

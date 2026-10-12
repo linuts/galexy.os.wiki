@@ -37,7 +37,7 @@ KVM is used when a vCPU can actually be created. Set `GALEXY_ACCEL=tcg` to force
 
 ## The disk
 
-`cargo run --release` creates `galfs.img` in the repo root and attaches it as virtio-blk on `-M q35`. The file is gitignored. A brand-new image is formatted. Once a sealed slot exists, the seat asks for the volume passphrase. The bring-up passphrase is `galfs`.
+`cargo run --release` creates `galfs.img` in the repo root and attaches it as virtio-blk on `-M q35`. The file is gitignored. A brand-new image has no volume passphrase. The shell asks you to choose one and confirm it, then to log in as `admin` / `admin` and run `passwd`. A later boot asks `Volume passphrase:` for the one you chose. Test kernels still unlock with `galfs` on their own. Host `galfs-fsck` defaults to that same string; pass `--passphrase` for a disk you chose.
 
 ```sh
 GALEXY_GALFS_IMG=/path/to/img cargo run --release

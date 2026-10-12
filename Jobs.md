@@ -26,7 +26,7 @@ A bare `hello` drops its Cap on purpose. It is not a job you can `fg`. It runs u
 
 * Ctrl-C at the password prompt cancels the prompt. It does not kill init.
 * Killing a parked read, sleep, or pipe wait returns `Interrupted` to that task. Waiters of a killed task see status 137.
-* Idle logout exits the shell. A foreground wait pauses that for up to 15 minutes. A background job does not pause it, because the shell is back at the prompt. See [[Login]].
+* Idle lock freezes the seat. It does not exit the shell. A foreground wait pauses that for up to 15 minutes. A background job does not pause it, because the shell is back at the prompt. See [[Login]].
 
 ## What to change
 

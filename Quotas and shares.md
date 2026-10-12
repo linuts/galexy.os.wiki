@@ -14,7 +14,7 @@ Quotas and the share records live in `sched/galfs.rs`, in the same sealed slot a
 
 `useradd eve` creates an actor and an empty `Desktop`. New users get the default object count and byte count. Admin sits at the table maximum. `quota` prints the 16-byte record: objects used, objects max, bytes used, bytes max. Growing past either limit is `NoResource`.
 
-`grant r /Desktop shell2` is the demo. It resolves `/Desktop` with the caller's tokens, checks the caller holds read, and pushes that card onto the live task named `shell2`. `revoke r /Desktop shell2` removes that exact card. The serial line records actor, path, rights, and target.
+`grant lr /Desktop shell2` is the demo. `l` is list and `r` is read. It resolves `/Desktop` with the caller's tokens, checks the caller holds both bits, and pushes that card onto the live task named `shell2`, including a seat parked at its prompt. `revoke lr /Desktop shell2` removes that exact card. The serial line records the actor, the path `Desktop` (no leading slash), rights `0x5`, and the target. A read-only card does not make `ls` or `cd` see the directory.
 
 `share` writes a durable record. The next login of that account receives the card again. `unshare` removes the record. `grant` is gone when the target task exits. `share` is not.
 
@@ -33,7 +33,7 @@ A new right bit is an ABI change. See [[ABI]]. A new share shape belongs in the 
 
 ## Tests
 
-`quota_test_passes`, `shares` coverage, `share_disk_persists_across_reboot`, `cards_test_passes`, and the [[Demo]] itself (`shell` typing tests around grant).
+`quota_test_passes`, `shares` coverage, `share_disk_persists_across_reboot`, `cards_test_passes`, and `reviewer_demo_typing_e2e` (the [[Demo]]).
 
 ## Related
 

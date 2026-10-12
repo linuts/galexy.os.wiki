@@ -12,11 +12,11 @@ Durability for the actor table, the object table, and the password hashes, with 
 
 ## How it is reached
 
-Format creates a random volume key. The bring-up passphrase `galfs` derives a KEK with PBKDF2 and wraps that key. File bytes never hit the disk in the clear.
+Format creates a random volume key. The operator's passphrase derives a KEK with PBKDF2 and wraps that key. A production disk has no passphrase until the first login chooses one. Test kernels wrap with `galfs`. File bytes never hit the disk in the clear.
 
 A sync writes the inactive slot at generation + 1, with a CRC and an AEAD tag, then flushes. The previous slot stays valid if the machine dies mid-write. The newest slot that passes the checks wins. If both slots wear the GALF magic and both fail, galfs refuses to format and stays unavailable.
 
-Production boot does not auto-unlock. The seat asks for the volume passphrase, then mounts. Test kernels unlock with `galfs` themselves. A wrong passphrase keeps the RAM table and will not sync to disk.
+Production boot does not auto-unlock. An empty image asks the operator to choose a passphrase and confirm it. A sealed image asks for the one already on the disk. `volpass` re-wraps the key. Test kernels unlock with `galfs` themselves. A wrong passphrase keeps the RAM table and will not sync to disk.
 
 The last logout and `power` zero the volume key. Cold-boot RAM is accepted as a leftover. The kernel does not promise to scrub DRAM.
 
@@ -37,7 +37,7 @@ A format change bumps `DISK_VERSION` in the kernel and in `galexy-galf` together
 
 ## Tests
 
-`galfs_disk_recovers_*`, `galfs_disk_refuses_format_when_both_slots_corrupt`, `crash_injection_picks_consistent_slot`, `unlock_test_passes`, `galexy_galf` slot tests.
+`galfs_disk_recovers_*`, `galfs_disk_refuses_format_when_both_slots_corrupt`, `crash_injection_picks_consistent_slot`, `unlock_test_passes`, `passwd_on_sealed_disk_typing_e2e`, `reviewer_demo_typing_e2e`, `galexy_galf` slot tests.
 
 ## Related
 

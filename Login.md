@@ -16,13 +16,13 @@ A fresh volume's account is `admin` / `admin`. The first successful login must `
 
 The password prompt shows stars. Ctrl-C cancels it. A paste that does not fit is refused. Serial and `dmesg` record `[auth] passwd user=admin` and never the bytes.
 
-Five misses lock the actor and the tty (`Locked`). The idle clock is 60 seconds of no keys on a logged-in shell (`IDLE_LOGOUT_MS`). Init then respawns a logged-out seat, and the serial line is `[auth] idle logout`.
+Five misses lock the actor and the tty (`Locked`). The idle clock is 5 minutes of no keys on a logged-in shell (`IDLE_LOGOUT_MS`). The seat stays, and the serial line is `[auth] idle lock`. The password opens it. Init does not respawn that seat.
 
 While the shell Cap-waits on a foreground child, that clock pauses. It resumes when the child exits, or it fires anyway after 15 minutes without a key (`FOREGROUND_IDLE_MS`). Typing in `nano` counts, because keys on that tty stamp every thread on the seat. A command left running with nobody there still logs the shell out. The child keeps the cards it already inherited until it exits.
 
 Login and logout bump a session generation. That number is an audit counter. It is not a capability.
 
-Once a sealed disk exists, the seat asks for the volume passphrase before `Login as:`. The bring-up passphrase is `galfs`. A wrong one keeps the RAM table and refuses disk sync. The last logout and power-off zero the volume key in RAM.
+A fresh disk has no passphrase. The first seat chooses one and confirms it, and that call formats the image. A later boot asks `Volume passphrase:` before `Login as:`. Other seats that asked before the choice can press Enter once the volume is open. Test kernels unlock with `galfs` themselves. A wrong passphrase keeps the RAM table and refuses disk sync. Admin changes it later with `volpass`, which re-wraps the volume key. The last logout and power-off zero the volume key in RAM.
 
 ## Contract
 
@@ -30,7 +30,7 @@ Once a sealed disk exists, the seat asks for the volume passphrase before `Login
 * Compare in constant time. Wipe the stack buffers on every path, including errors.
 * Non-admin sessions have no Power grant. `shutdown` from eve is `AccessDenied`.
 * `su` replaces the caller's tokens with `RIGHT_ALL` on the target. A seat born as admin can `su admin` to come back. `born_admin` survives `su` away and clears on logout.
-* Lockout and idle logout share `timer_ticks`. There is no wall clock.
+* Lockout and the idle lock share `timer_ticks`. There is no wall clock.
 
 ## What to change
 

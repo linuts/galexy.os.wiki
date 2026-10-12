@@ -7,7 +7,7 @@ Everything you meet after the kernel has drawn the login screen. Init owns the s
 | Page | What you came here to change |
 | --- | --- |
 | [[Init and seats]] | The orphan root, F1–F12, respawn |
-| [[Login]] | Passwords, lockout, idle logout, the volume |
+| [[Login]] | Passwords, lockout, idle lock, the volume |
 | [[Shell]] | The line you typed, and what program it became |
 | [[Jobs]] | Foreground, Ctrl-C, background |
 | [[Services]] | `svc`, the service table, shutdown |
@@ -25,7 +25,7 @@ init
   └── spare              ignore
 ```
 
-Init is the parent. When a seat exits, including an idle logout, init starts another logged-out shell on that key. `stamp`, `probe`, and `spare` are the other children. `svc status shell` asks about one of them by name. See [[Services]].
+Init is the parent. When a seat exits, init starts another logged-out shell on that key. Idle lock does not exit the seat. The password opens the same shell. `stamp`, `probe`, and `spare` are the other children. `svc status shell` asks about one of them by name. See [[Services]].
 
 A logged-in shell holds tokens for its home tree and a handful of grants: query, loader, and, for admin while init is down, power. A program it starts receives a slice of that, decided on [[Shell]].
 

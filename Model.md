@@ -9,7 +9,7 @@ Two kinds of handle run the whole machine.
 * A **capability** is a kernel handle. Console, keyboard, loader, a file, a pipe, a process you spawned. You can `give` one to another task. You cannot look one up by guessing a number.
 * A **token** is a galfs card. It names an object and a rights mask. Login installs `RIGHT_ALL` on your own root. `grant` installs a narrower card on someone else.
 
-A path (`/Desktop/notes`, `/admin@/Desktop`) is how you *say* which object. The token is how the kernel decides you may touch it. A process name (`hello`, `shell2`) is a label on screen. Waiting and killing go through a process Cap.
+A path (`/Desktop/notes`, `/admin@Desktop`) is how you *say* which object. There is no slash after `@`. The token is how the kernel decides you may touch it. A process name (`hello`, `shell2`) is a label on screen. Waiting and killing go through a process Cap.
 
 There is no ambient uid that makes every syscall yours. There is no file-descriptor table shared with the world. There is no `kill(pid)`.
 
