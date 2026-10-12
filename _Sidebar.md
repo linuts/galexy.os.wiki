@@ -30,3 +30,12 @@
 * [[Serial and dmesg]]
 * [[Block devices]]
 * [[PCI and virtio]]
+
+**Session**
+
+* [[Session]]
+* [[Init and seats]]
+* [[Login]]
+* [[Shell]]
+* [[Jobs]]
+* [[Services]]
