@@ -2,7 +2,7 @@
 
 A login seat runs a Python program. The interpreter is upstream RustPython. The command is `python`. Phase 14 (Milestones 91–96) has landed.
 
-`cargo run` carries it when `target/galexy-python/python` was present at image build. No flag selects the image. `python` with no file is the REPL.
+`cargo run` carries it when `target/galexy-python/python` was present at image build. No flag selects the image. Without that ELF the shell prints `python: not in this image` and `scripts/build-galexy-python.sh`. `python` with no file is the REPL.
 
 ## Role
 

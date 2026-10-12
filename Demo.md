@@ -16,6 +16,8 @@ cargo run --release -- --display
 
 Headless `cargo run --release` can type the login in this terminal. Steps that press F1 or F2 need the window. Those keys are PS/2. Quit a headless session with Ctrl-A, then X.
 
+`python` and `rustc` are not part of this tour. Until `scripts/build-galexy-python.sh` and `scripts/build-galexy-rustc.sh` have been run, the shell prints `python: not in this image` (and the same for `rustc`) plus the script name. After those ELFs exist, the same `cargo run` carries them. See [[Python]] and [[rustc]].
+
 `ls` lists the current directory only (`ls` or `ls -l`). A path in another account is `/admin@Desktop`, with no slash after `@`. `/admin@/Desktop` is not a path, and `ls /admin@Desktop` is a usage error.
 
 1. On a fresh disk, tty1 asks for a volume passphrase and a confirmation before the login screen. Choose one. An empty line leaves the disk locked. The next screen says to log in as `admin` with password `admin`, then run `passwd`. Type `admin`, then `admin`. The password line shows stars. A later boot asks `Volume passphrase:` for the passphrase from this step.

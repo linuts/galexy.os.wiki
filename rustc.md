@@ -1,6 +1,6 @@
 # rustc
 
-The compiler on Galexy is upstream `rustc`, built once on the host with the Cranelift backend, and dropped on a ramdisk. `cargo run` boots `galexy-os-desk` when `target/galexy-rustc/rustc` or `target/galexy-python/python` was present at image build. That image carries the compiler, `gxld`, the target JSON, and `srlib/*`, and `python` when that ELF was built too. The shared test ramdisk stays the small userspace set. CI does not run `x.py`.
+The compiler on Galexy is upstream `rustc`, built once on the host with the Cranelift backend, and dropped on a ramdisk. Without `target/galexy-rustc/rustc` the shell prints `rustc: not in this image` and `scripts/build-galexy-rustc.sh`. `cargo run` boots `galexy-os-desk` when `target/galexy-rustc/rustc` or `target/galexy-python/python` was present at image build. That image carries the compiler, `gxld`, the target JSON, and `srlib/*`, and `python` when that ELF was built too. The shared test ramdisk stays the small userspace set. CI does not run `x.py`.
 
 ## Role
 
