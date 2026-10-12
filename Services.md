@@ -76,6 +76,6 @@ A new opcode appends after reboot and stays stable once it ships. A second shutd
 
 ## Related
 
-[[Session]] · [[Adding a service]] · [[Init and seats]] · [[Shell]] · [[First session]] · [[Sealed disk]]
+[[Session]] · [[Adding a service]] · [[Init and seats]] · [[Shell]] · [[First session]] · [[Network]] · [[Sealed disk]]
 
 Written from [`docs/PROCESS.md`](https://github.com/linuts/galexy.os/blob/master/docs/PROCESS.md) → Init, and `crates/userspace/init/src/main.rs`.

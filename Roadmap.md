@@ -4,7 +4,7 @@ Where the tree actually is, and the two gates that are still the owner's.
 
 ## Role
 
-Stop a newcomer from starting Phase 10, or from re-doing the compiler, because an old paragraph still reads like a plan.
+Stop a newcomer from inventing a socket API, or from re-doing the compiler, because an old paragraph still reads like a plan.
 
 ## Code
 
@@ -30,8 +30,8 @@ Still open, on purpose:
 | Gate | What it is waiting on |
 | --- | --- |
 | `review-rc1` | The owner tags it. The checklist under Milestone 52 is otherwise checked. |
-| `v1.0` | A host where `KVM_CREATE_VCPU` succeeds, the KVM cells in [[Performance]], and the owner's tag. BIOS, UEFI, TCG, `q35`, and `pc` are already green. |
-| Phase 10 | Network, after `v1.0`. virtio-net, a small stack, sockets as Caps handed out by init. No milestone numbers until then. |
+| `v1.0` | Phase 10 (a lane you can `fetch`), a host where `KVM_CREATE_VCPU` succeeds, the KVM cells in [[Performance]], and the owner's tag. BIOS, UEFI, TCG, `q35`, and `pc` are already green. |
+| Phase 10 | Network, before that tag. Milestones 78–84. A granted TLS 1.3 lane, not a socket. The plan is [[Network]]. Nothing in that phase is built yet. |
 
 There is no USB stack. The framebuffer stays where the bootloader mapped it. KPTI, IBRS, MDS, and CET stay waived. See [[Threats]].
 
@@ -43,6 +43,6 @@ Standing habit from the roadmap: each change leaves the system bootable. Measure
 
 ## Related
 
-[[Home]] · [[Performance]] · [[Tests]] · [[rustc]]
+[[Home]] · [[Performance]] · [[Tests]] · [[rustc]] · [[Network]]
 
 Written from [`docs/ROADMAP.md`](https://github.com/linuts/galexy.os/blob/master/docs/ROADMAP.md).
