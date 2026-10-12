@@ -9,13 +9,13 @@ shell running
 
 ## Role
 
-Supervise a fixed list of programs: the twelve login seats, and three small ramdisk programs that show the three policies. Power-off uses the same channel.
+Supervise a fixed list of programs: the twelve login seats, and five small ramdisk programs. Three of them show the policies. `bell` shows a notice. `chime` shows a beat. Power-off uses the same channel. There is no event bus and no calendar.
 
 ## Code
 
-The table is `SERVICES` in `crates/userspace/init/src/main.rs`. Fifteen rows. The shell builtin is `svc_cmd` in `crates/userspace/shell/src/builtins.rs`. It `send`s on the init Cap (`0x8008`) and parks until the reply.
+The table is `SERVICES` in `crates/userspace/init/src/main.rs`. Seventeen rows. The shell builtin is `svc_cmd` in `crates/userspace/shell/src/builtins.rs`. It `send`s on the init Cap (`0x8008`) and parks until the reply.
 
-The payload after the kernel header is one byte of opcode, one byte of name length, then the name. Opcodes: status 1, start 2, stop 3, restart 4, shutdown 5, reboot 6. The kernel stamps the 20 bytes in front: admin, tty, debug id, session generation. The shell cannot set the admin byte.
+The payload after the kernel header is one byte of opcode, one byte of name length, then the name. Opcodes: status 1, start 2, stop 3, restart 4, shutdown 5, reboot 6, raise 7, drop 8, every 9. `every` adds a little-endian `u64` millisecond count after the name. `0` means the row's compiled interval. The kernel stamps the 20 bytes in front: admin, tty, debug id, session generation. The shell cannot set the admin byte.
 
 | Name | Policy | Started at boot | What it is |
 | --- | --- | --- | --- |
@@ -23,8 +23,10 @@ The payload after the kernel header is one byte of opcode, one byte of name leng
 | `stamp` | once | yes | Exits 0. Init reaps it and leaves it down. |
 | `probe` | restart | no | Exits 0 immediately. `svc start probe` is the backoff fixture. |
 | `spare` | ignore | no | Exits 0. A start runs it one time. An exit does not bring it back. |
+| `bell` | once | no | Bound to the notice `ring`. A rising edge starts it. It exits 0. |
+| `chime` | once | no | A beat. Compiled interval 1000 ms. It sleeps one second, so a short interval overlaps and is skipped. |
 
-`stamp`, `probe`, and `spare` live in `crates/userspace/util`. Each body is `return 0`. They exist so the table has a once-service, a crash loop, and an ignore row.
+`stamp`, `probe`, `spare`, and `bell` live in `crates/userspace/util`. Each body is `return 0`. `chime` sleeps one second. They exist so the table has a once-service, a crash loop, an ignore row, a notice, and a beat.
 
 ## How it is reached
 
@@ -46,7 +48,19 @@ svc stop shell2
 svc restart shell
 ```
 
-`start` clears a previous stop and runs the program if it is down. If it is already up, the reply is still `<name> running`. One live task per name. `stop` Cap-kills it, reaps the Cap, and sets a hold so a restart policy does not bring it straight back. The reply is `<name> stopped`. `restart` clears the hold and the backoff count, Cap-kills a live copy, and starts it now. A failed spawn is `no resource`.
+`start` clears a previous stop and runs the program if it is down. If it is already up, the reply is still `<name> running`. One live task per name. `stop` Cap-kills it, reaps the Cap, sets a hold so a restart policy does not bring it straight back, and disarms a beat. The reply is `<name> stopped`. `restart` clears the hold and the backoff count, Cap-kills a live copy, and starts it now. A failed spawn is `no resource`.
+
+A notice is a named bit. `ring` is the one shipped name. `svc raise ring` is the rising edge: `bell` starts if it is stopped, and the reply is `ring up`. Raising it again, while it is still up, replies `ring up` and does not start `bell` a second time. `svc drop ring` is the falling edge: `bell` is stopped and held, and the reply is `ring down`. The next raise is a new edge. An unknown notice is `unknown`. The notice carries no payload. Nothing outside the table is listening. A service cannot raise one. Serial lines are `[init] notice name=ring up` and `[init] start name=bell`.
+
+A beat is a monotonic interval. There is no wall clock, so there is no calendar and no time of day. `svc every 250 chime` arms `chime`. The reply is `chime armed`. The first run is 250 ms later, not now. If `chime` is still in its one-second sleep, init logs `[init] beat skip name=chime` and waits another interval. It does not start a second copy. `svc stop chime` disarms it. The armed interval is forgotten on reboot. The compiled 1000 ms is the number that remains, and it stays disarmed until the next `svc every` or `svc start`. A row with no interval, including every seat, answers `bad value`. The bounds are 250 ms through one day.
+
+```text
+svc raise ring
+svc drop ring
+svc every 250 chime
+```
+
+`raise`, `drop`, and `every` are admin-only, same as `start`.
 
 A restart-policy child that exits on its own is started again. If it lived under two seconds, init waits before the next spawn: 0 ms the first time, then 250, 500, 1000, and 2000 ms. A life of two seconds or more clears that count. The serial line is `[init] backoff name=probe ms=250`. `svc restart` does not take that delay. Init writes those lines to the serial log only. It shares tty 0 with F1, so it stays off the glass.
 
@@ -59,7 +73,7 @@ The kernel has one pending spawn. Init starts the autostart rows, then logs `[in
 ## Contract
 
 * The operator's handle is the reply text. Init keeps every service Cap.
-* Init may hold 16 process Caps. The boot set is the twelve seats. `stamp` exits and frees its Cap. `probe` and `spare` are the room left in that ceiling.
+* Init may hold 16 process Caps. The boot set is the twelve seats. `stamp` exits and frees its Cap. `probe`, `spare`, `bell`, and `chime` are not started at boot.
 * v1 keeps the table in the init binary. `/etc/init` is not consulted.
 * Power stays on init while init is alive. An admin shell receives Power only when init is not running. With no init, `svc` prints `no init`.
 * Killing init from a user program is `AccessDenied`.
@@ -68,11 +82,11 @@ The kernel has one pending spawn. Init starts the autostart rows, then logs `[in
 
 A new service is a ramdisk ELF plus a row in this table. The steps, the grant the child actually receives, and the rebuild are on [[Adding a service]]. `svc` already forwards whatever name you type.
 
-A new opcode appends after reboot and stays stable once it ships. A second shutdown path from the shell straight to `power` would skip the Cap-kill and the sync.
+A new opcode appends after `every` (9) and stays stable once it ships. A new notice is a name in `NOTICE_NAMES` plus a row whose `notice` field matches it, in the same change as this page. A beat is a row with a non-zero `every_ms` and policy `once`. A second shutdown path from the shell straight to `power` would skip the Cap-kill and the sync.
 
 ## Tests
 
-`shell_svc_status_typing_e2e` types `svc status shell` and expects `shell running`. `init_test_passes` (`bin/test-init`) checks four things: a logged-out send is `AccessDenied`, a non-admin `status shell2` is answered, a non-admin `stop shell2` is `access denied` and the seat stays live, and `start probe` produces `[init] backoff name=probe ms=250`. Shutdown is `shell_shutdown_reaches_init`, `shutdown_test_powers_off`, and `test-reboot`.
+`shell_svc_status_typing_e2e` types `svc status shell` and expects `shell running`. `init_test_passes` (`bin/test-init`) checks a logged-out send (`AccessDenied`), a non-admin `status shell2`, a non-admin `stop shell2` (`access denied`, seat stays live), `start probe` producing `[init] backoff name=probe ms=250`, a non-admin `raise ring`, one start of `bell` per rising edge, and a 250 ms `chime` that logs a beat and then a skip. Shutdown is `shell_shutdown_reaches_init`, `shutdown_test_powers_off`, and `test-reboot`.
 
 ## Related
 

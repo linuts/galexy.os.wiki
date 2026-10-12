@@ -51,20 +51,15 @@ A separate crate works too. It then needs a workspace member line, an entry in `
 **2. Add the row.** `SERVICES` and `LIVE` are the same length. Move both when you add a name.
 
 ```rust
-const SERVICES: [Svc; 16] = [
-    // the fifteen rows already in the file, then:
-    Svc {
-        name: b"beacon",
-        arg: 0,
-        policy: RESTART,
-        autostart: false,
-    },
+const SERVICES: [Svc; 18] = [
+    // the seventeen rows already in the file, then:
+    row(b"beacon", 0, RESTART, false),
 ];
 
-static LIVE: [Live; 16] = [const { live() }; 16];
+static LIVE: [Live; 18] = [const { live() }; 18];
 ```
 
-`arg` stays `0`. A nonzero argument is a seat's console number: init passes it as the program's argv, and shutdown uses it to spare the caller's seat. `RESTART` brings the program back after an unexpected exit. `autostart: false` leaves it down until an admin types `svc start beacon`. The other two policies are `ONCE` (run, then stay down, which is what `stamp` does at boot) and `IGNORE` (a start runs it once, and an exit does not bring it back, which is `spare`).
+`row` fills the notice and the beat interval with empty and zero. A notice or a beat is a different kind of row; [[Services]] is the contract. `arg` stays `0`. A nonzero argument is a seat's console number: init passes it as the program's argv, and shutdown uses it to spare the caller's seat. `RESTART` brings the program back after an unexpected exit. `autostart: false` leaves it down until an admin types `svc start beacon`. The other two policies are `ONCE` (run, then stay down, which is what `stamp` does at boot) and `IGNORE` (a start runs it once, and an exit does not bring it back, which is `spare`).
 
 The name is the ramdisk label, byte for byte. `shell` through `shell12` are reserved for the F-keys. Sixty-four bytes is the task-name cap. The status line is built in a 48-byte buffer, so a short name is the one that comes back whole.
 
