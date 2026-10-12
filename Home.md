@@ -1,1 +1,60 @@
-Welcome to the galexy.os wiki!
+# Galexy.OS
+
+Twelve consoles. Two CPUs. A shell that can compile Rust when you boot the compiler image.
+
+This is the developer manual. It walks the kernel, the login session, the disk, and the programs that run on top, in the same order every time. If you want to see the machine before you read the machinery, do the demo first. It takes a few minutes and it is the whole security story in one grant.
+
+<p align="center">
+  <img src="https://github.com/linuts/galexy.os/raw/master/docs/logo.png" alt="Galexy.OS" width="280">
+</p>
+
+## Try the demo
+
+```sh
+cargo run --release -- --display
+```
+
+A fresh `galfs.img` formats itself. Once a sealed volume exists, the unlock passphrase is `galfs`. The first account is `admin` / `admin`, and the shell asks for `passwd` before it will do anything else.
+
+Then: add `eve` on tty1, switch to F2, and hand her seat a card for `/Desktop`. The steps, including the exact `grant` line, are on [[Demo]].
+
+Headless `cargo run --release` types in this terminal. F1–F12 need the window.
+
+## What you are looking at
+
+Galexy is a small capability-based operating system in Rust. It boots BIOS and UEFI, runs a ring-3 userland from a tar ramdisk, and keeps user files in a sealed filesystem called galfs.
+
+You hold a capability, or you do not. A process Cap is how you wait for a program. A galfs token is how you read a file. A path is only a name. Login buys you a home tree. Everything else is a card someone handed you.
+
+The kernel is `crates/galexy-os`. The shared ABI is `crates/galexy-abi`. The shell, init, and the other programs live under `crates/userspace`.
+
+## How this manual is arranged
+
+| You want to… | Start here |
+| --- | --- |
+| Boot it and click around | [[Demo]] · [[Build]] · [[First session]] |
+| Learn the rules before the code | [[Model]] · [[Capabilities]] · [[ABI]] |
+| Change the kernel | [[Kernel]] |
+| Change a device | [[Drivers]] |
+| Change login, the shell, or init | [[Session]] |
+| Change files on disk | [[galfs]] · [[Sealed disk]] |
+| Build a program, or run `rustc` | [[Runtime]] · [[gxld]] · [[rustc]] |
+| Review a change | [[Threats]] · [[Tests]] · [[Conventions]] |
+
+## Adding a page
+
+The sidebar is the map. A new topic is one page, seven sections, and one sidebar line:
+
+1. **Role** — what this part is for.
+2. **Code** — crate and module.
+3. **How it is reached** — who calls it, and what it calls next.
+4. **Contract** — the invariants a caller can rely on.
+5. **What to change** — the usual edit, and what has to move with it.
+6. **Tests** — the boot or host test that fails if this breaks.
+7. **Related** — the neighboring pages, and the repo file this page was written from.
+
+Put the page under the group it belongs to ([[Kernel]], [[Drivers]], [[Session]], or the matching header in the sidebar). Keep the deep page to one topic. The group page stays the table of contents.
+
+The repo files (`docs/DESIGN.md`, `docs/ABI.md`, `TODO.md`, and the rest) stay next to the code, so a contract change still lands in the same pull request. This wiki is the reading copy.
+
+Status, October 2026: milestones 1–61 and 63–77 are in the tree. The open gates are the owner's `review-rc1` and `v1.0` tags. There is no network yet. That work is Phase 10, after `v1.0`. See [[Roadmap]].
