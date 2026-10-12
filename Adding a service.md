@@ -16,7 +16,7 @@ Three places, and the same name in each.
 
 | Edit | Where |
 | --- | --- |
-| The program | `crates/userspace/util/src/bin/beacon.rs`, plus a `[[bin]]` in that crate's `Cargo.toml` |
+| The program | `crates/userspace/util/src/bin/beacon.rs`, plus a bin target in that crate's `Cargo.toml` |
 | The row | `SERVICES` and `LIVE` in `crates/userspace/init/src/main.rs` |
 | The ramdisk | already covered: `crates/runner/build.rs` packs every ELF from the `util` package |
 
@@ -42,13 +42,7 @@ fn main() -> i32 {
 }
 ```
 
-Add the bin next to `stamp` in `crates/userspace/util/Cargo.toml`:
-
-```toml
-[[bin]]
-name = "beacon"
-path = "src/bin/beacon.rs"
-```
+Add a bin target next to `stamp` in `crates/userspace/util/Cargo.toml`, with `name = "beacon"` and `path = "src/bin/beacon.rs"`.
 
 The package already links at `USER_IMAGE_BASE` with `--no-pie`. The ELF's file name is the ramdisk label. `cargo build -p util` emits `beacon`, and the runner copies that file into the boot tar.
 
