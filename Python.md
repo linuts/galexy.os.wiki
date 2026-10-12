@@ -34,7 +34,7 @@ The contract is [`docs/PYTHON.md`](https://github.com/linuts/galexy.os/blob/mast
 
 The ELF is built on the host, the way [[rustc]] is. The shared test ramdisk stays without it, so CI does not fetch RustPython. When both ELFs exist, one desk image carries `python` and the compiler sysroot. `--python` still parses and only errors when the ELF is missing. It does not pick a different image.
 
-`open` is a `builtins` wrapper over `std::fs`. `_io.FileIO` needs the host_env feature, which this build does not enable, so `io.open` stays unsupported. A missing token is `OSError`. A write in mode `w` or `a` flushes immediately.
+`open` and `io.open` are the same function, `_io.open`. `import io` is the `_io` module, because the frozen tree has no separate `io.py`. A text open is a `TextIOWrapper` over a buffered reader or writer over `_io.FileIO`. `FileIO` reads and writes bytes through `std::fs`. There is no file descriptor, so `fileno` and `opener` raise, and `closefd=False` raises. A missing token is `OSError`. Text mode is UTF-8. `close`, including the end of a `with`, flushes. An unreferenced file is collected at the end of the statement, and that collection flushes it too.
 
 ## How it is reached
 
