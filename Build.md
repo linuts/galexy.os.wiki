@@ -23,8 +23,9 @@ sudo pacman -S --needed qemu-desktop ovmf
 cargo run --release                   # BIOS, headless; type in this terminal
 cargo run --release -- --display      # also open the framebuffer window
 cargo run --release -- --uefi         # UEFI — set OVMF_FD if the default path is missing
-cargo run --release -- --rustc        # login image with rustc, when the compiler ELF exists
 ```
+
+When `target/galexy-rustc/rustc` or `target/galexy-python/python` was present at image build, that same `cargo run` boots `galexy-os-desk`. Both ELFs means one image: `rustc` with its sysroot, and `python`. No flag selects it. `--rustc` and `--python` still parse and only error when that ELF is missing. The one-time host builds are `scripts/build-galexy-rustc.sh` and `scripts/build-galexy-python.sh`. CI does not run them. See [[rustc]] and [[Python]].
 
 `--display` is the one you want for the demo. F1–F12 are PS/2 keys. They have no UART equivalent, so a headless session cannot switch seats.
 
@@ -68,4 +69,4 @@ cargo test -p runner --test boot --release
 
 ## Related
 
-[[Demo]] · [[First session]] · [[rustc]] · [`README.md`](https://github.com/linuts/galexy.os/blob/master/README.md)
+[[Demo]] · [[First session]] · [[rustc]] · [[Python]] · [`README.md`](https://github.com/linuts/galexy.os/blob/master/README.md)

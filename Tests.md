@@ -16,15 +16,15 @@ Make a kernel change prove itself in QEMU, not in a paragraph.
 
 Test kernels live in `crates/galexy-os/src/bin/test-*.rs`. The runner builds one BIOS image and one UEFI image per binary. A typing test drives the shell the way a person would and asserts on the serial log.
 
-The release suite is 124 tests, `-smp 2`, one QEMU per CPU. `--test-threads=1` runs them one at a time when a failure is easier to read that way. Each boot gets its own serial log, data disk, and QMP socket. The boot disk is a snapshot. `galfs.img` in the repo root is not touched.
+The release suite is 127 tests, `-smp 2`, one QEMU per CPU. `--test-threads=1` runs them one at a time when a failure is easier to read that way. Each boot gets its own serial log, data disk, and QMP socket. The boot disk is a snapshot. `galfs.img` in the repo root is not touched.
 
-`GALEXY_ACCEL=tcg` forces the emulator. CI does that. KVM is used on a laptop where `KVM_CREATE_VCPU` works. `test-big` boots only under KVM. The rustc tests run when `target/galexy-rustc/rustc` existed at image build, and they skip cleanly when it did not.
+`GALEXY_ACCEL=tcg` forces the emulator. CI does that. KVM is used on a laptop where `KVM_CREATE_VCPU` works. `test-big` boots only under KVM. The rustc tests run when `target/galexy-rustc/rustc` existed at image build, and the python tests when `target/galexy-python/python` did. They skip cleanly when the ELF was absent.
 
 ## How it is reached
 
 CI (`.github/workflows/ci.yml`) runs fmt, the host suites, clippy on the host crates, the kernel bins, and the userspace programs, then `audit_strings` and the full boot suite under TCG.
 
-`scripts/review-smoke.sh` is the short loop: host suites plus a handful of boots, when you do not want to wait for all 124.
+`scripts/review-smoke.sh` is the short loop: host suites plus a handful of boots, when you do not want to wait for all 127.
 
 ## Contract
 

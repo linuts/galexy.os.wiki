@@ -14,13 +14,15 @@ Turn one line into a builtin or a program, and decide which grants that program 
 
 A line with no space and no builtin is `launch`. The name is a ramdisk label or, if it contains `/`, a galfs path. The shell rewrites `./hello` from the login directory `/` into `/hello`, because galfs rejects `.` and `..`. The program starts with empty tokens, no loader, and the prompt returns when the load finishes. `hello` and `linger` keep running after that.
 
+`help` lists builtins and the named helpers (`ls`, `cat`, `echo`, `nano`, and the rest). `python` and `rustc` are ramdisk programs, so `ls` shows them and `help` does not. A bare name the shell does not know loads from the ramdisk.
+
 A line with a space that is not `echo`, `ls`, `nano`, or another named utility falls through to the program spawn. The shell splits the rest into a NUL-separated argv, sets `SPAWN_INHERIT` and the query grant, and Cap-waits.
 
 The loader bit is set only when that program name has no `/`. `rustc hello.rs -o /hello` is a ramdisk label, so rustc can spawn `gxld`. `/hello` with arguments inherits the session and cannot spawn. Echo, ls, and the other named utilities return earlier and do not get the loader either.
 
 The shell does not rewrite the program's own arguments. `-o hello` is the bare name `hello`, which is the sample program, so create fails with `Unsupported`. The login compile uses `-o /hello`.
 
-`nano` also gets the keyboard grant. The shell Cap-waits, so it is not reading that seat's keys at the same time.
+`nano` also gets the keyboard grant. The shell Cap-waits, so it is not reading that seat's keys at the same time. Bare `python` gets that same grant, because that is the REPL, and the shell waits until `exit()`. `python hello.py` does not take the keyboard. See [[Python]].
 
 A pipeline (`echo hi | cat`) is a different path. Stages get the query grant and the pipe caps. They do not get the loader. `rustc` has to be the command itself.
 
@@ -43,10 +45,10 @@ Do not raise `LINE_MAX` to fit a longer rustc command. The gate command already 
 
 ## Tests
 
-`shell_run_hello_typing_e2e`, `shell_pipeline_glob_typing_e2e`, `shell_echo_status_typing_e2e`, `shell_nested_spawn_refused_e2e`, `shell_nano_typing_e2e`, `rustc_hello_typing_e2e`.
+`shell_run_hello_typing_e2e`, `shell_pipeline_glob_typing_e2e`, `shell_echo_status_typing_e2e`, `shell_nested_spawn_refused_e2e`, `shell_nano_typing_e2e`, `rustc_hello_typing_e2e`, `python_repl_typing_e2e`, `python_hello_typing_e2e`.
 
 ## Related
 
-[[Session]] · [[First session]] · [[Loader]] · [[Jobs]] · [[Services]] · [[rustc]]
+[[Session]] · [[First session]] · [[Loader]] · [[Jobs]] · [[Services]] · [[rustc]] · [[Python]]
 
 Written from `crates/userspace/shell/src/builtins.rs` and [`docs/AUTH.md`](https://github.com/linuts/galexy.os/blob/master/docs/AUTH.md) → Spawn policy.

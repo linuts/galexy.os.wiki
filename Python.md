@@ -1,54 +1,74 @@
 # Python
 
-A login seat should be able to run a Python program before `v1.0`. The interpreter is upstream RustPython. The command is `python`. Nothing here is built.
+A login seat runs a Python program. The interpreter is upstream RustPython. The command is `python`. Phase 14 (Milestones 91–96) has landed.
 
-This phase can land beside [[Network]] and [[USB]]. It does not wait on a lane, and it does not add a socket.
+`cargo run` carries it when `target/galexy-python/python` was present at image build. No flag selects the image. `python` with no file is the REPL.
 
 ## Role
 
-Run one `.py` file with the seat's own tokens, then return to the prompt.
+Run one `.py` file with the seat's own tokens, then return to the prompt. With no file, read the keyboard.
 
 ```text
 echo 'print("hello from python on galexy")' > hello.py
 python hello.py
 ```
 
-A second program reads a galfs file and writes another. That is the gate.
+The line prints, and the prompt comes back. A second program reads a galfs file and writes another.
+
+`python` alone prints `galexy python` and a `>>> ` prompt. `exit` or `exit()` returns to the shell. Ctrl-D on an empty line does the same. A line that ends with `:` or that still has an open bracket or quote continues on `... `.
+
+`python` and `rustc` are ramdisk programs. `ls` at `/` lists them. `help` does not: that menu is the shell builtins and the named helpers. A bare name the shell does not know loads from the ramdisk.
 
 ## Code
 
-The plan is [`docs/PYTHON.md`](https://github.com/linuts/galexy.os/blob/master/docs/PYTHON.md). Checkboxes are Milestones 91–96 in `TODO.md`.
+The contract is [`docs/PYTHON.md`](https://github.com/linuts/galexy.os/blob/master/docs/PYTHON.md). Checkboxes are Milestones 91–96 in `TODO.md`.
 
-The ELF is built on the host, the way [[rustc]] is, and it stays off the shared ramdisk. `cargo run --release -- --python` boots `galexy-os-python` once the ELF exists. A normal `cargo run` does not carry it.
+| Piece | Where |
+| --- | --- |
+| Pin | `scripts/rustpython.rev` (`85d5956dbbc17b359b103f9988276589b126a08a`) |
+| Patch | `scripts/galexy-rustpython.patch` |
+| Allow-list | `scripts/python-allow.txt` |
+| Host build | `scripts/build-galexy-python.sh` |
+| ELF | `target/galexy-python/python` (not committed) |
+| Image | `galexy-os-desk`, what `cargo run` boots when this ELF or the compiler ELF exists |
 
-The pin will live in `scripts/rustpython.rev`. The frozen module list will live in `scripts/python-allow.txt`. Neither file exists yet.
+The ELF is built on the host, the way [[rustc]] is. The shared test ramdisk stays without it, so CI does not fetch RustPython. When both ELFs exist, one desk image carries `python` and the compiler sysroot. `--python` still parses and only errors when the ELF is missing. It does not pick a different image.
+
+`open` is a `builtins` wrapper over `std::fs`. `_io.FileIO` needs the host_env feature, which this build does not enable, so `io.open` stays unsupported. A missing token is `OSError`. A write in mode `w` or `a` flushes immediately.
 
 ## How it is reached
 
-`python hello.py` is a ramdisk program with arguments. The shell already passes argv and waits. Init does not start the interpreter, and there is no new syscall and no new capability.
+`python hello.py` is a ramdisk program with arguments. The shell passes argv and Cap-waits. Init does not start the interpreter. There is no new syscall and no new capability.
 
-The program holds the seat's galfs tokens. A path the seat cannot read is a Python exception. The interpreter does not become admin because it is the interpreter, and it does not spawn a child.
+Bare `python` is the same program with an empty argument blob, plus the keyboard grant. The shell waits. Keyboard reads do not echo; the REPL echoes each character itself. Without that grant a keyboard read looks like end of file and the REPL returns at once.
+
+The program holds the seat's galfs tokens. A path the seat cannot read is `OSError`. The interpreter does not become admin because it is the interpreter, and it does not spawn a child.
+
+The leader stack is 4 pages. `main` allocates a 17 MiB heap buffer and runs the interpreter there. Guest RAM stays 2 GiB.
 
 ## Contract
 
-* The language runtime is RustPython. CPython does not enter the tree. The checkout stays on the host, with its own license notices.
-* The stdlib is an allow-list. `builtins`, `sys`, and `io` are the start. Anything else that is frozen has a line in the list. Any other import is `ImportError`, and the process stays up.
-* `pip`, a REPL, `subprocess`, `os.fork`, `ctypes`, and `socket` are not on that list. `std::net` stays unsupported. A later milestone that wants a peer uses a lane ([[Network]]).
-* `time.monotonic` follows `Clock`. `time.time` follows `Date`, and it raises when the date is unset. It does not report uptime as a wall clock.
-* Guest RAM stays 2 GiB, `DISK_VERSION` stays 12, and the target JSON stays as it is, unless Milestone 93 writes a new budget after a boot shows the fault.
+* The language runtime is RustPython. CPython does not enter the tree. The checkout stays on the host, with its own license notices. The pin is MIT.
+* The stdlib is an allow-list. `builtins`, `sys`, and `io` start the list. Anything else that is frozen has a line in the list. Any other import is `ImportError`, and the run exits non-zero. The kernel stays up.
+* `pip`, `venv`, `subprocess`, `os.fork`, `ctypes`, `sqlite3`, and `socket` are not on that list. `std::net` stays unsupported. A later milestone that wants a peer uses a lane ([[Network]]).
+* `time.monotonic` follows `Clock` (milliseconds since boot, as seconds). `time.time` follows `Date`, and it raises `OSError` (`civil date is unset`) when the date is unset. It does not report uptime as a wall clock.
+* Guest RAM stays 2 GiB, `DISK_VERSION` stays 12, `Lane` stays 35, and the target JSON stays as it is.
+* Hash seeding mixes `Clock`. This guest's `RDRAND` does not return bytes under QEMU TCG. The mix is not a secret.
 
 ## What to change
 
-91 pins the commit and links the ELF. 92 freezes the allow-list. 93 prints the hello line in a test kernel. 94 reads and writes a file. 95 builds the login image. 96 types the hello line at a real prompt. That last boot is the gate.
+A new module is a line in `scripts/python-allow.txt` in the same change. A socket-shaped API is still refused. A stack or heap budget that changes is written in `docs/PYTHON.md` first.
 
-A new module is a line in the allow-list in the same change. A socket-shaped API is still refused.
+The host build checks out the pin and applies the patch only when `crates/galexy-python` is missing from that checkout. A local edit of `main.rs` survives a rebuild only while that crate is already there. The patch has to contain the program you mean to ship.
 
 ## Tests
 
-None of these boot yet. When they do: `bin/test-python` prints the hello line, a missing token is an exception rather than a kernel panic, and `python_hello_typing_e2e` types `python hello.py` on the Python image. The typing test skips when the ELF was absent at image build.
+`bin/test-python` (`python_hello_runs`) prints the hello line, rejects `import socket`, reads and writes a galfs file, and checks `Date` and `Clock`. A missing token is `OSError` and a non-zero exit, not a kernel panic. A guard-page fault exits 0, so the boot also rejects `[pf]`.
+
+`python_repl_typing_e2e` types the REPL on `galexy-os-python`. `python_hello_typing_e2e` types `python hello.py` and a file copy on `galexy-os-desk`, the image `cargo run` boots. Both skip when the ELF was absent at image build.
 
 ## Related
 
-[[rustc]] · [[Runtime]] · [[Roadmap]] · [[galfs]] · [[Network]]
+[[rustc]] · [[Runtime]] · [[Shell]] · [[Roadmap]] · [[galfs]] · [[Network]]
 
 Written from [`docs/PYTHON.md`](https://github.com/linuts/galexy.os/blob/master/docs/PYTHON.md).

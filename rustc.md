@@ -1,6 +1,6 @@
 # rustc
 
-The compiler on Galexy is upstream `rustc`, built once on the host with the Cranelift backend, and dropped on a ramdisk. The login image is the one that carries it. A normal `cargo run` does not. The compiler is large, and the shared ramdisk stays the small userspace set.
+The compiler on Galexy is upstream `rustc`, built once on the host with the Cranelift backend, and dropped on a ramdisk. `cargo run` boots `galexy-os-desk` when `target/galexy-rustc/rustc` or `target/galexy-python/python` was present at image build. That image carries the compiler, `gxld`, the target JSON, and `srlib/*`, and `python` when that ELF was built too. The shared test ramdisk stays the small userspace set. CI does not run `x.py`.
 
 ## Role
 
@@ -20,7 +20,7 @@ rustc hello.rs -o /hello
 | --- | --- |
 | How the ELF is built | `scripts/build-galexy-rustc.sh`, `scripts/galexy-rustc.patch` |
 | Nightly | `nightly-2026-10-08` |
-| Login image | `galexy-os-rustc`, `cargo run --release -- --rustc` |
+| Login image | `galexy-os-desk` on `cargo run` when the ELF exists. `galexy-os-rustc` is the compiler-only image the older boots still use. `--rustc` does not select a different image; it errors when the ELF is missing |
 | What the compiler reads | `/x86_64-unknown-galexy.json` and `/lib/rustlib/x86_64-unknown-galexy/lib/` |
 
 The sysroot path has no spec-hash suffix. There are 32 rlib and rmeta files, about 90 MiB. `core`'s `.rmeta` is about 66 MiB. That file lives in the RAM store, imported by `sched::install_compiler_sysroot` after `sched::init` and before the seats start. The serial line is `rustc-sysroot: 33 entries`. Images without `srlib/` return immediately. The copy is repeated every boot. It is not sealed to disk. See [[Sealed disk]].

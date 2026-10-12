@@ -40,7 +40,7 @@ Ctrl-D does nothing. It is not end-of-file here.
 
 Typing `shell` is refused. Seats are F-keys.
 
-A line with a space runs a program and waits. `hello` alone starts the sample program and gives you the prompt back while it runs. `rustc hello.rs -o /hello` is the compiler form, on the image from [[rustc]]. The output has to be `/hello`. The bare name `hello` is already the sample program.
+A line with a space runs a program and waits. `hello` alone starts the sample program and gives you the prompt back while it runs. On a normal `cargo run`, once the host ELFs were built, `rustc hello.rs -o /hello` is the compiler and `python hello.py` runs a file. `python` with no file is the REPL (`>>>`, `exit()`). The compiler output has to be `/hello`. The bare name `hello` is already the sample program. `help` does not list `rustc` or `python`; `ls` does, because they are ramdisk programs. See [[rustc]] and [[Python]].
 
 ## Code
 

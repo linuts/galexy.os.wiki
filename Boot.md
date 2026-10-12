@@ -24,7 +24,7 @@ BIOS or UEFI
             -> init and the twelve shells
 ```
 
-On the rustc login image, the sysroot import happens after `sched::init` and before the demo programs. Images without `srlib/` on the ramdisk skip it. See [[rustc]].
+On a boot whose ramdisk contains `srlib/` (`galexy-os-desk` and `galexy-os-rustc`), the sysroot import happens after `sched::init` and before the demo programs. Images without `srlib/` skip it. See [[rustc]].
 
 `galfs::init` loads the newest valid GALF v12 slot when a disk is present, or formats a fresh `admin` tree. An empty disk formats. A disk with GALF magic that fails the checks stays unmounted. The kernel will not paper over that with a new filesystem. See [[Sealed disk]].
 

@@ -1,6 +1,6 @@
 # Galexy.OS
 
-Twelve consoles. Two CPUs. A shell that can compile Rust when you boot the compiler image.
+Twelve consoles. Two CPUs. A shell that can compile Rust and run Python on a normal boot, once those programs have been built.
 
 This is the developer manual. It walks the kernel, the login session, the disk, and the programs that run on top, in the same order every time. If you want to see the machine before you read the machinery, do the demo first. It takes a few minutes and it is the whole security story in one grant.
 
@@ -60,4 +60,4 @@ Put the page under the group it belongs to ([[Kernel]], [[Drivers]], [[Session]]
 
 The repo files (`docs/DESIGN.md`, `docs/ABI.md`, `TODO.md`, and the rest) stay next to the code, so a contract change still lands in the same pull request. This wiki is the reading copy.
 
-Status, October 2026: milestones 1–61 and 63–77 are in the tree. The open gates are the owner's `review-rc1` and `v1.0` tags. There is no network yet, nothing on the USB bus is visible, and there is no Python interpreter. Phase 10 (Milestones 78–85) gets an address and a lane. Phase 13 (Milestones 86–88) lists USB devices. Phase 14 (Milestones 91–96) runs RustPython as `python`. All three come before `v1.0`. See [[Network]], [[USB]], [[Python]], and [[Roadmap]].
+Status, October 2026: milestones 1–61 and 63–96 are in the tree. The open gates are the owner's `review-rc1` and `v1.0` tags. There is no network yet, and nothing on the USB bus is visible. Phase 10 (Milestones 78–85) gets an address and a lane. Phase 13 (Milestones 86–88) lists USB devices. Phase 14 has landed: `cargo run` carries `rustc` and `python` when those ELFs were built, and `python` with no file is the REPL. `v1.0` waits on Phase 10, Phase 13, and a KVM pass. See [[Network]], [[USB]], [[Python]], [[rustc]], and [[Roadmap]].
