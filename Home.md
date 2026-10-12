@@ -39,6 +39,7 @@ The kernel is `crates/galexy-os`. The shared ABI is `crates/galexy-abi`. The she
 | Change login, the shell, or init | [[Session]] |
 | Change files on disk | [[galfs]] · [[Sealed disk]] |
 | Build a program, or run `rustc` | [[Runtime]] · [[gxld]] · [[rustc]] |
+| Run a Python program | [[Python]] |
 | Reach another machine | [[Network]] |
 | See a plugged-in device | [[USB]] |
 | Review a change | [[Threats]] · [[Tests]] · [[Conventions]] |
@@ -59,4 +60,4 @@ Put the page under the group it belongs to ([[Kernel]], [[Drivers]], [[Session]]
 
 The repo files (`docs/DESIGN.md`, `docs/ABI.md`, `TODO.md`, and the rest) stay next to the code, so a contract change still lands in the same pull request. This wiki is the reading copy.
 
-Status, October 2026: milestones 1–61 and 63–77 are in the tree. The open gates are the owner's `review-rc1` and `v1.0` tags. There is no network yet, and nothing on the USB bus is visible. Phase 10 (Milestones 78–85) gets an address and a lane. Phase 13 (Milestones 86–88) lists USB devices. Both come before `v1.0`. See [[Network]], [[USB]], and [[Roadmap]].
+Status, October 2026: milestones 1–61 and 63–77 are in the tree. The open gates are the owner's `review-rc1` and `v1.0` tags. There is no network yet, nothing on the USB bus is visible, and there is no Python interpreter. Phase 10 (Milestones 78–85) gets an address and a lane. Phase 13 (Milestones 86–88) lists USB devices. Phase 14 (Milestones 91–96) runs RustPython as `python`. All three come before `v1.0`. See [[Network]], [[USB]], [[Python]], and [[Roadmap]].

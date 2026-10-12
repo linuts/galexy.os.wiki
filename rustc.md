@@ -58,6 +58,6 @@ A compiler change is a host rebuild of the ELF plus a boot. `rustc_hello_typing_
 
 ## Related
 
-[[Runtime]] · [[gxld]] · [[Shell]] · [[Build]]
+[[Runtime]] · [[gxld]] · [[Shell]] · [[Build]] · [[Python]]
 
 Written from [`docs/RUSTC.md`](https://github.com/linuts/galexy.os/blob/master/docs/RUSTC.md).

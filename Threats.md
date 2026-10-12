@@ -28,6 +28,7 @@ Five adversaries are enough to steer a review:
 * KPTI, IBRS, MDS, and CET are waived for this single-tenant guest. The kernel half stays mapped. Do not "fix" that in a drive-by.
 * User ASLR is absent on purpose. Every ELF links at the same base.
 * There is no network, so there is no remote attacker in this model yet.
+* There is no Python interpreter yet. When Phase 14 lands it, the program is ring 3 and holds the seat's tokens. It does not add a syscall or a socket. See [[Python]].
 
 A galfs path with arguments inherits the caller's cards, because the user named that program, and it cannot spawn. That is [[Shell]].
 

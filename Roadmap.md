@@ -30,9 +30,10 @@ Still open, on purpose:
 | Gate | What it is waiting on |
 | --- | --- |
 | `review-rc1` | The owner tags it. The checklist under Milestone 52 is otherwise checked. |
-| `v1.0` | Phase 10 (an address, a datagram, and a lane you can `fetch`), Phase 13 (a listed USB device and the driver table), a host where `KVM_CREATE_VCPU` succeeds, the KVM cells in [[Performance]], and the owner's tag. BIOS, UEFI, TCG, `q35`, and `pc` are already green. |
+| `v1.0` | Phase 10 (an address, a datagram, and a lane you can `fetch`), Phase 13 (a listed USB device and the driver table), Phase 14 (`python hello.py` on the Python image), a host where `KVM_CREATE_VCPU` succeeds, the KVM cells in [[Performance]], and the owner's tag. BIOS, UEFI, TCG, `q35`, and `pc` are already green. |
 | Phase 10 | Network, before that tag. Milestones 78–85. DHCP or a fixed address, one datagram, then a granted TLS 1.3 lane. The plan is [[Network]]. Nothing in that phase is built yet. |
 | Phase 13 | USB, after Phase 10 and before the tag. Milestones 86–88. See devices, and one driver table. Vendor drivers stay unwritten. The plan is [[USB]]. |
+| Phase 14 | RustPython, before the tag, beside the other two. Milestones 91–96. `python hello.py`, then a program that reads and writes a file. No new syscall, no `pip`, no socket. The plan is [[Python]]. Nothing in that phase is built yet. |
 
 There is no USB stack. The framebuffer stays where the bootloader mapped it. KPTI, IBRS, MDS, and CET stay waived. See [[Threats]].
 
@@ -44,6 +45,6 @@ Standing habit from the roadmap: each change leaves the system bootable. Measure
 
 ## Related
 
-[[Home]] · [[Performance]] · [[Tests]] · [[rustc]] · [[Network]]
+[[Home]] · [[Performance]] · [[Tests]] · [[rustc]] · [[Python]] · [[Network]]
 
 Written from [`docs/ROADMAP.md`](https://github.com/linuts/galexy.os/blob/master/docs/ROADMAP.md).
