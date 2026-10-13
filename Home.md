@@ -18,7 +18,7 @@ A fresh `galfs.img` has no volume passphrase. tty1 asks you to choose one and co
 
 Then: leave a file on Desktop, add `eve`, switch to F2, and hand her seat list and read on `/Desktop`. The steps, including the exact `grant` line, are on [[Demo]].
 
-`python` and `rustc` are not in that image until you build them. The shell says `not in this image` and names `scripts/build-galexy-python.sh` or `scripts/build-galexy-rustc.sh`. The next `cargo run --release` then carries whichever ELF exists. See [[Python]] and [[rustc]].
+`cargo run` builds `python` and `rustc` when those programs are not already in `target/`, then boots the image that has them. The first run is that host build. `GALEXY_SKIP_COMPILERS=1` skips it, and the shell then says `not in this image`. See [[Python]] and [[rustc]].
 
 Headless `cargo run --release` types in this terminal. F1–F12 need the window.
 

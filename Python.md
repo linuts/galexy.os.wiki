@@ -2,7 +2,7 @@
 
 A login seat runs a Python program. The interpreter is upstream RustPython. The command is `python`. Phase 14 (Milestones 91–96) has landed.
 
-`cargo run` carries it when `target/galexy-python/python` was present at image build. No flag selects the image. Without that ELF the shell prints `python: not in this image` and `scripts/build-galexy-python.sh`. `python` with no file is the REPL.
+`cargo run` builds `target/galexy-python/python` when it is missing, and the same for `rustc`, then boots that image. No flag selects it. `GALEXY_SKIP_COMPILERS=1` skips the build, and the shell prints `python: not in this image` and `scripts/build-galexy-python.sh`. `python` with no file is the REPL. `cargo test` does not build the ELF.
 
 ## Role
 
