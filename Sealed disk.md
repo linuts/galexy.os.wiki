@@ -22,7 +22,7 @@ The last logout and `power` zero the volume key. Cold-boot RAM is accepted as a 
 
 Large files in the RAM store (see [[galfs]]) are not part of this slot. Past 32 KiB, file bytes live in RAM. `core`'s metadata is about 66 MiB, so the compiler sysroot is imported into that RAM store on every rustc boot and is gone at power-off. See [[rustc]].
 
-Host v13 can seal a larger image. `check_image` accepts it. The kernel still loads and syncs v12 only.
+Host v13 can seal a larger image. `check_image` accepts it. The kernel still loads and syncs v12 only. Phase 15 (Milestones 97–99) is the plan to change that: one virtio request for the current slot, then a commit of the changed blocks plus one metadata seal. The login table stays. Nothing in that phase is built yet.
 
 ## Contract
 

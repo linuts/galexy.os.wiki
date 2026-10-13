@@ -31,7 +31,7 @@ Ramdisk names are checked first for a bare `open`. A path that contains `/` skip
 
 A token on an ancestor covers descendants. `grant` can only give rights the caller already holds. `revoke` clears one exact card.
 
-`read` and `write` share a cursor. `seek` moves it (`SET`, `CUR`, `END`). `write` past the 32 KiB on-disk file promotes that file into the RAM store (80 MiB per file, 128 MiB pool). Those bytes are not sealed into the v12 disk. [[Sealed disk]] is what reboot keeps.
+`read` and `write` share a cursor. `seek` moves it (`SET`, `CUR`, `END`). `write` past the 32 KiB on-disk file promotes that file into the RAM store (80 MiB per file, 128 MiB pool). Those bytes are not sealed into the v12 disk. [[Sealed disk]] is what reboot keeps. Phase 15 (Milestones 97–99, in `TODO.md`) is the plan for a commit that writes the changed bytes plus one metadata seal. It is not built yet.
 
 `stat` needs LIST and fills a 48-byte record. Opening a directory is `Unsupported`. Listing is the files snapshot, one 8192-byte buffer.
 

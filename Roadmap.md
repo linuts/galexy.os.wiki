@@ -36,6 +36,7 @@ Still open, on purpose:
 | Phase 10 | Network, before that tag. Milestones 78–85. DHCP or a fixed address, one datagram, then a granted TLS 1.3 lane. The plan is [[Network]]. Nothing in that phase is built yet. |
 | Phase 13 | USB, after Phase 10 and before the tag. Milestones 86–88. See devices, and one driver table. Vendor drivers stay unwritten. The plan is [[USB]]. |
 | Phase 14 | Done. RustPython at the login shell. Milestones 91–96. `python hello.py`, a file copy, and a REPL. No new syscall, no `pip`, no socket. `cargo run` carries it, and [[rustc]], when those ELFs were built. The page is [[Python]]. |
+| Phase 15 | Sealed commits. Milestones 97–99. A dirty sync becomes one virtio request, then a commit of the changed bytes plus one metadata seal. The login table stays. It can land beside Phase 10 and Phase 13, and it does not gate `v1.0`. Checkboxes are in `TODO.md`. Nothing in that phase is built yet. |
 
 There is no USB stack. The framebuffer stays where the bootloader mapped it. KPTI, IBRS, MDS, and CET stay waived. See [[Threats]].
 
